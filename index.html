@@ -118,7 +118,7 @@
       font-style: italic;
     }
 
-    /* Сенсорная зона "Два экрана" */
+    /* Сенсорная зона "Два экрана" без текста внутри */
     .focus-arena {
       position: relative;
       height: 230px;
@@ -167,15 +167,6 @@
       z-index: 2;
     }
 
-    .arena-hint {
-      position: absolute;
-      bottom: 12px;
-      font-size: 11px;
-      color: var(--text-muted);
-      text-align: center;
-      padding: 0 16px;
-    }
-
     /* Кнопки */
     .btn {
       width: 100%;
@@ -212,28 +203,22 @@
       font-weight: 500;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
     .stat-box {
       background: #131316;
       border: 1px solid var(--card-border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       text-align: center;
     }
 
     .stat-val {
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 700;
       color: var(--accent);
     }
 
     .stat-lbl {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -380,6 +365,22 @@
       margin-top: 10px;
     }
 
+    .reset-zone {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .reset-guide {
+      font-size: 13px;
+      color: var(--accent);
+      text-align: center;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
     /* Кодекс (Разъяснение) */
     .guide-block {
       margin-bottom: 16px;
@@ -462,7 +463,7 @@
       <div class="brand">ТАФТИ // ТРАНСЕРФИНГ</div>
       <div class="subtitle">Центр осознания и задавания кадра</div>
     </div>
-    <button class="icon-btn" onclick="playBowl(432, 216, 2.5)" title="Звук поющей чаши" style="font-size: 20px;">🔔</button>
+    <button class="icon-btn" onclick="playBowl(432, 216, 3.0)" title="Звук поющей чаши" style="font-size: 20px;">🔔</button>
   </header>
 
   <main>
@@ -482,7 +483,6 @@
           <div class="ring-outer"></div>
           <div class="ring-inner"></div>
           <div class="center-dot"></div>
-          <div class="arena-hint">Смотрите мягко в точку, но периферическим зрением удерживайте края экрана и комнату вокруг. Нажмите для якоря.</div>
         </div>
 
         <button class="btn" onclick="triggerAwakening()">
@@ -503,15 +503,9 @@
         </button>
       </div>
 
-      <div class="grid-2">
-        <div class="stat-box">
-          <div class="stat-val" id="statAwakeToday">0</div>
-          <div class="stat-lbl">Пробуждений сегодня</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statAwakeTotal">0</div>
-          <div class="stat-lbl">Всего фиксаций</div>
-        </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statAwakeTotal">0</div>
+        <div class="stat-lbl">Всего фиксаций осознанности</div>
       </div>
     </section>
 
@@ -589,6 +583,13 @@
         <div class="protocol-box" id="impProtocol">
           Уровень 0: Полный штиль. Избыточного потенциала нет. Просто спокойно переставляйте ноги в сторону цели.
         </div>
+
+        <div class="reset-zone" id="resetZone">
+          <button class="btn btn-outline" id="resetBtn" onclick="startBodyReset()">
+            <span>🌬 Сделать телесный сброс важности (15 сек)</span>
+          </button>
+          <div class="reset-guide" id="resetGuide"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -643,7 +644,7 @@
             Обычный человек спит: он либо застрял во <em>внутреннем экране</em> (мысли, тревоги, диалоги), либо захвачен <em>внешним экраном</em> (автоматическая реакция на раздражители).
           </div>
           <div class="guide-rule">
-            <strong>Практика:</strong> Откройте тренажер, мягко расфокусируйте взгляд на центральной точке, одновременно видя границы комнаты. Нажмите «Активировать косицу» и переведите ощущение в точку между лопаток (на расстоянии ладони за спиной). Затем нажмите «Я проснулся».
+            <strong>Практика:</strong> Смотрите мягко в центральную точку арены, периферическим зрением удерживая края экрана и комнату вокруг. Нажмите «Активировать косицу» и переведите ощущение в точку между лопаток (на расстоянии ладони за спиной). Затем нажмите «Я проснулся».
           </div>
         </div>
 
@@ -663,7 +664,7 @@
             Если цель вызывает напряжение или страх неудачи — создана <strong>избыточная важность</strong>. Равновесные силы обязательно обнулят результат.
           </div>
           <div class="guide-rule">
-            <strong>Практика:</strong> Оцените напряжение по шкале от 0 до 5 и выполните протокол сброса. Если случилась неприятность — нажмите «Координация намерения», чтобы перевести линию жизни в позитивное русло без борьбы.
+            <strong>Практика:</strong> Оцените напряжение по шкале от 0 до 5. На высоких уровнях выполните 15-секундный телесный сброс. Если случилась неприятность — нажмите «Координация намерения», чтобы перевести линию жизни в позитивное русло без борьбы.
           </div>
         </div>
       </div>
@@ -692,11 +693,8 @@
   <script>
     // Изолированное хранилище
     const STORAGE_KEY = 'tafti_reality_pwa_v1';
-    const todayStr = new Date().toISOString().slice(0, 10);
 
     let state = {
-      date: todayStr,
-      awakeToday: 0,
       awakeTotal: 0,
       targetFrame: '',
       steps: [],
@@ -710,10 +708,6 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed };
-          if (state.date !== todayStr) {
-            state.date = todayStr;
-            state.awakeToday = 0;
-          }
         }
       } catch (e) {
         console.warn('Storage read error', e);
@@ -729,9 +723,29 @@
       }
     }
 
-    // Web Audio API: Синтезатор поющей чаши (двойной обертон без внешних файлов)
+    // Wake Lock API (защита от засыпания экрана во время практики)
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    // Web Audio API: Синтезатор поющей чаши с биением (+3.5 Гц для живого резонанса)
     let audioCtx = null;
-    function playBowl(freq1 = 432, freq2 = 216, duration = 2.8) {
+    function playBowl(freq1 = 432, freq2 = 216, duration = 3.0) {
       try {
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -741,15 +755,20 @@
         }
         const now = audioCtx.currentTime;
 
-        [freq1, freq2].forEach((freq, idx) => {
+        const harmonics = [
+          { freq: freq1, peak: 0.13 },
+          { freq: freq1 + 3.5, peak: 0.11 },
+          { freq: freq2, peak: 0.09 }
+        ];
+
+        harmonics.forEach((h) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.setValueAtTime(h.freq, now);
 
-          const peak = idx === 0 ? 0.14 : 0.10;
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(peak, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(h.peak, now + 0.09);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
           osc.connect(gain);
@@ -776,7 +795,6 @@
 
     // Вкладка 1: Центр
     function triggerAwakening() {
-      state.awakeToday += 1;
       state.awakeTotal += 1;
       saveState();
       renderStats();
@@ -786,18 +804,16 @@
       void arena.offsetWidth;
       arena.classList.add('pulse');
 
-      playBowl(528, 264, 2.2);
+      playBowl(528, 264, 2.4);
       vibrate([30, 60, 30]);
     }
 
     function triggerKositsa() {
-      // Низкий заземляющий обертон для ощущения точки за спиной
-      playBowl(396, 198, 3.2);
+      playBowl(396, 198, 3.4);
       vibrate([80, 100, 80]);
     }
 
     function renderStats() {
-      document.getElementById('statAwakeToday').textContent = state.awakeToday;
       document.getElementById('statAwakeTotal').textContent = state.awakeTotal;
     }
 
@@ -830,18 +846,19 @@
       if (timerInterval) {
         clearInterval(timerInterval);
         timerInterval = null;
+        releaseWakeLock();
         display.style.display = 'none';
         btn.innerHTML = '<span>☀ Подсветить кадр из косицы</span>';
         return;
       }
 
+      requestWakeLock();
       let left = selectedSeconds;
       display.style.display = 'block';
       display.textContent = `00:${left < 10 ? '0' + left : left}`;
       btn.innerHTML = '<span>■ Остановить подсветку</span>';
 
-      // Старт: сигнал закрыть глаза и почувствовать косицу
-      playBowl(432, 216, 2.5);
+      playBowl(432, 216, 2.8);
       vibrate([50, 80, 50]);
 
       timerInterval = setInterval(() => {
@@ -849,10 +866,10 @@
         if (left <= 0) {
           clearInterval(timerInterval);
           timerInterval = null;
+          releaseWakeLock();
           display.style.display = 'none';
           btn.innerHTML = '<span>☀ Подсветить кадр из косицы</span>';
-          // Финиш: кадр подсвечен, отпускаем образ
-          playBowl(639, 319.5, 3.0);
+          playBowl(639, 319.5, 3.2);
           vibrate([40, 60, 40, 60, 80]);
         } else {
           display.textContent = `00:${left < 10 ? '0' + left : left}`;
@@ -896,7 +913,7 @@
       `).join('');
     }
 
-    // Вкладка 3: Баланс
+    // Вкладка 3: Баланс и телесный сброс
     const protocols = [
       'Уровень 0: Полный штиль. Избыточного потенциала нет. Просто спокойно переставляйте ноги в сторону цели.',
       'Уровень 1: Легкий интерес. Убедитесь, что вы не торопите события и не заглядываете в зеркало каждую минуту.',
@@ -906,20 +923,79 @@
       'Уровень 5: Шторм важности. Остановите любую активность по цели. Выйдите в Центр осознания, сбросьте сверхценность до нуля.'
     ];
 
+    let resetTimer = null;
+
+    function stopBodyReset() {
+      if (resetTimer) {
+        clearInterval(resetTimer);
+        resetTimer = null;
+        releaseWakeLock();
+      }
+      const btn = document.getElementById('resetBtn');
+      const guide = document.getElementById('resetGuide');
+      if (btn) btn.innerHTML = '<span>🌬 Сделать телесный сброс важности (15 сек)</span>';
+      if (guide) guide.textContent = '';
+    }
+
     function setImportance(lvl) {
+      stopBodyReset();
       state.importance = lvl;
       saveState();
       document.querySelectorAll('.imp-btn').forEach((btn, idx) => {
         btn.classList.toggle('active', idx === lvl);
       });
       document.getElementById('impProtocol').textContent = protocols[lvl];
+      document.getElementById('resetZone').style.display = lvl >= 3 ? 'block' : 'none';
       vibrate(20);
+    }
+
+    function startBodyReset() {
+      if (resetTimer) {
+        stopBodyReset();
+        return;
+      }
+
+      requestWakeLock();
+      const btn = document.getElementById('resetBtn');
+      const guide = document.getElementById('resetGuide');
+      btn.innerHTML = '<span>■ Прервать сброс</span>';
+
+      let elapsed = 0;
+      const total = 15;
+
+      function updateBreathCue(sec) {
+        const phase = sec % 8;
+        if (phase === 0) {
+          playBowl(396, 198, 3.2);
+          vibrate([40, 80, 40]);
+          guide.textContent = 'Двойной вдох носом (вдох + довдох)...';
+        } else if (phase === 3) {
+          vibrate(30);
+          guide.textContent = 'Медленный длинный выдох и опускание плеч...';
+        }
+      }
+
+      updateBreathCue(0);
+
+      resetTimer = setInterval(() => {
+        elapsed += 1;
+        if (elapsed >= total) {
+          stopBodyReset();
+          playBowl(528, 264, 2.5);
+          vibrate([30, 50, 30]);
+          setImportance(0);
+          document.getElementById('impProtocol').textContent =
+            'Сброс выполнен (Уровень 0): Важность обнулена. Внимание вернулось в тело. Можно спокойно действовать.';
+        } else {
+          updateBreathCue(elapsed);
+        }
+      }, 1000);
     }
 
     function triggerAmalgam() {
       const box = document.getElementById('amalgamResult');
       box.style.display = 'block';
-      playBowl(528, 264, 2.0);
+      playBowl(528, 264, 2.2);
       vibrate([30, 50, 30]);
     }
 
@@ -927,7 +1003,7 @@
       state.pendulumsFailed += 1;
       saveState();
       document.getElementById('pendulumCount').textContent = `Провалов: ${state.pendulumsFailed}`;
-      playBowl(396, 198, 1.8);
+      playBowl(396, 198, 2.0);
       vibrate(40);
     }
 
