@@ -1,0 +1,19 @@
+{
+  "name": "ТАФТИ: Центр Осознания",
+  "short_name": "ТАФТИ",
+  "description": "Автономный тренажер внимания и задавания реальности по методике Вадима Зеланда",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

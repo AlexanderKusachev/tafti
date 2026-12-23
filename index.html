@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>ТАФТИ — Центр Осознания</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --card: #18181c;
+      --card-border: #26262c;
+      --accent: #ff9f0a;
+      --accent-dim: rgba(255, 159, 10, 0.14);
+      --text: #f2f2f7;
+      --text-muted: #8e8e93;
+      --danger: #ff453a;
+      --success: #30d158;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(74px + var(--safe-bottom));
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 14px 20px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    main {
+      flex: 1;
+      padding: 16px 18px;
+      max-width: 540px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tafti-quote {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #d1d1d6;
+      border-left: 2px solid var(--accent);
+      padding-left: 12px;
+      margin-bottom: 14px;
+      font-style: italic;
+    }
+
+    /* Сенсорная зона "Два экрана" */
+    .focus-arena {
+      position: relative;
+      height: 230px;
+      background: radial-gradient(circle at center, #1b1b22 0%, #0d0d0f 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .ring-outer {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 159, 10, 0.25);
+      pointer-events: none;
+    }
+
+    .ring-inner {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 159, 10, 0.45);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s;
+      pointer-events: none;
+    }
+
+    .focus-arena.pulse .ring-inner {
+      transform: scale(1.45);
+      border-color: var(--accent);
+    }
+
+    .center-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px var(--accent);
+      z-index: 2;
+    }
+
+    .arena-hint {
+      position: absolute;
+      bottom: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    /* Кнопки */
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      color: #0d0d0f;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-ghost {
+      background: #222228;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      font-weight: 500;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #131316;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Поля ввода */
+    textarea, input[type="text"] {
+      width: 100%;
+      background: #121215;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: none;
+      min-height: 82px;
+      line-height: 1.4;
+    }
+
+    .filter-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .tag {
+      font-size: 11px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    /* Таймер подсветки */
+    .timer-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .timer-chip {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      background: #121215;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timer-chip.selected {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .timer-display {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      margin: 8px 0;
+      display: none;
+    }
+
+    /* Шаги (Переставлять ноги) */
+    .step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #121215;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .step-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .step-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* Шкала важности */
+    .importance-scale {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .imp-btn {
+      padding: 12px 0;
+      border-radius: 10px;
+      background: #121215;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .imp-btn.active {
+      background: var(--accent);
+      color: #0d0d0f;
+      border-color: var(--accent);
+    }
+
+    .protocol-box {
+      background: #121215;
+      border-left: 3px solid var(--accent);
+      padding: 12px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e5e5ea;
+      margin-top: 10px;
+    }
+
+    /* Кодекс (Разъяснение) */
+    .guide-block {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .guide-block:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .guide-h {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .guide-p {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #d1d1d6;
+      margin-bottom: 6px;
+    }
+
+    .guide-rule {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: #121215;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    /* Нижняя навигация */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 13, 15, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--card-border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: var(--safe-bottom);
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 4px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="brand">ТАФТИ // ТРАНСЕРФИНГ</div>
+      <div class="subtitle">Центр осознания и задавания кадра</div>
+    </div>
+    <button class="icon-btn" onclick="playBowl(432, 216, 2.5)" title="Звук поющей чаши" style="font-size: 20px;">🔔</button>
+  </header>
+
+  <main>
+    <!-- ВКЛАДКА 1: ЦЕНТР -->
+    <section id="tab-center" class="tab-content active">
+      <div class="tafti-quote">
+        «Вы не принадлежите себе, пока спите в кинокартине. Проснитесь: войдите в центр осознания — видите себя и видите реальность».
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Тренажер «Два экрана»</span>
+          <span style="color: var(--accent);">Расфокусировка</span>
+        </div>
+
+        <div class="focus-arena" id="focusArena" onclick="triggerAwakening()">
+          <div class="ring-outer"></div>
+          <div class="ring-inner"></div>
+          <div class="center-dot"></div>
+          <div class="arena-hint">Смотрите мягко в точку, но периферическим зрением удерживайте края экрана и комнату вокруг. Нажмите для якоря.</div>
+        </div>
+
+        <button class="btn" onclick="triggerAwakening()">
+          <span>◉ Я ПРОСНУЛСЯ (ВИЖУ СЕБЯ И КАДР)</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Косица намерения (Якорь)</span>
+          <span>За спиной</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-bottom: 12px;">
+          Переведите внимание в точку за спиной, между лопаток, на расстоянии ладони. Не думайте головой — почувствуйте плотность там.
+        </p>
+        <button class="btn btn-outline" onclick="triggerKositsa()">
+          <span>〰 Активировать косицу (Звук + Вибро)</span>
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <div class="stat-box">
+          <div class="stat-val" id="statAwakeToday">0</div>
+          <div class="stat-lbl">Пробуждений сегодня</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statAwakeTotal">0</div>
+          <div class="stat-lbl">Всего фиксаций</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: КАДР -->
+    <section id="tab-frame" class="tab-content">
+      <div class="tafti-quote">
+        «Текущий кадр изменить нельзя — он уже снят. Задавайте грядущий кадр из косицы, а не из головы».
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Целевой кадр (Конечный факт)</span>
+          <span id="frameSavedBadge" style="color: var(--success); opacity: 0; transition: opacity 0.3s;">Сохранено</span>
+        </div>
+
+        <textarea id="targetFrameInput" placeholder="Опишите конечный факт в настоящем времени от первого лица (3–5 фраз-якорей)..." oninput="saveFrame()"></textarea>
+
+        <div class="filter-tags">
+          <span class="tag">✓ От первого лица</span>
+          <span class="tag">✓ Конечный факт</span>
+          <span class="tag">✕ Без путей «как»</span>
+          <span class="tag">✕ Без частицы «не»</span>
+        </div>
+
+        <div class="card-title" style="margin-top: 6px;">
+          <span>Слепая подсветка (С закрытыми глазами)</span>
+        </div>
+
+        <div class="timer-row">
+          <button class="timer-chip selected" onclick="selectDuration(15, this)">15 сек</button>
+          <button class="timer-chip" onclick="selectDuration(30, this)">30 сек</button>
+          <button class="timer-chip" onclick="selectDuration(60, this)">60 сек</button>
+        </div>
+
+        <div class="timer-display" id="timerDisplay">00:15</div>
+
+        <button class="btn" id="backlightBtn" onclick="startBacklight()">
+          <span>☀ Подсветить кадр из косицы</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Переставлять ноги (Спокойные шаги)</span>
+          <span>Внешнее намерение</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="newStepInput" placeholder="Спокойное физическое действие..." onkeydown="if(event.key==='Enter') addStep()">
+          <button class="btn" style="width: auto; padding: 0 16px;" onclick="addStep()">+</button>
+        </div>
+        <div id="stepsList"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: БАЛАНС -->
+    <section id="tab-balance" class="tab-content">
+      <div class="tafti-quote">
+        «Разрешите себе иметь, но будьте готовы не получить. Когда важность падает до нуля, равновесные силы перестают мешать».
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Детектор важности (0 — Штиль, 5 — Шторм)</span>
+        </div>
+
+        <div class="importance-scale" id="impScale">
+          <button class="imp-btn active" onclick="setImportance(0)">0</button>
+          <button class="imp-btn" onclick="setImportance(1)">1</button>
+          <button class="imp-btn" onclick="setImportance(2)">2</button>
+          <button class="imp-btn" onclick="setImportance(3)">3</button>
+          <button class="imp-btn" onclick="setImportance(4)">4</button>
+          <button class="imp-btn" onclick="setImportance(5)">5</button>
+        </div>
+
+        <div class="protocol-box" id="impProtocol">
+          Уровень 0: Полный штиль. Избыточного потенциала нет. Просто спокойно переставляйте ноги в сторону цели.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Амальгама: Координация намерения</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-bottom: 12px;">
+          Если текущий кадр кажется «плохим» или всё идет не по плану, переверните вектор оценки:
+        </p>
+        <button class="btn btn-ghost" onclick="triggerAmalgam()">
+          <span>↻ Событие кажется негативным</span>
+        </button>
+        <div id="amalgamResult" class="protocol-box" style="display: none; border-left-color: var(--success);">
+          <strong>Координация выполнена:</strong> Этот кадр уже в прошлом. Я намеренно объявляю это событие благоприятным. Мой мир ведет меня кратчайшим путем, даже если сейчас я не вижу всей схемы.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Маятники (Гашение вовлеченности)</span>
+          <span id="pendulumCount" style="color: var(--accent);">Провалов: 0</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-bottom: 12px;">
+          Почувствовали раздражение, страх или желание поспорить? Не боритесь — провалите маятник пустотой и зафиксируйте победу.
+        </p>
+        <button class="btn btn-outline" onclick="failPendulum()">
+          <span>⚡ Я не включился (Провал маятника)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: КОДЕКС -->
+    <section id="tab-guide" class="tab-content">
+      <div class="tafti-quote">
+        «Не пытайтесь применять это как инструкцию по выживанию в момент паники. Тренируйте навык в спокойном состоянии — как музыкант гаммы».
+      </div>
+
+      <div class="card">
+        <div class="guide-block">
+          <div class="guide-h">1. Зачем этот тренажер и как им пользоваться</div>
+          <div class="guide-p">
+            В острый стресс никто не открывает приложения. Задача этого PWA — создать <strong>телесный и звуковой якорь</strong> в спокойные минуты дня. Через 2–3 недели регулярных 30-секундных сессий звук чаши или легкое смещение внимания за спину начнут включать «Центр осознания» автоматически.
+          </div>
+          <div class="guide-rule">
+            <strong>Главное правило:</strong> Никакого самоконтроля и вины за «забывчивость». Сверхконтроль — это Внутреннее намерение, которое блокирует результат.
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <div class="guide-h">2. Вкладка «Центр»: Два экрана и Косица</div>
+          <div class="guide-p">
+            Обычный человек спит: он либо застрял во <em>внутреннем экране</em> (мысли, тревоги, диалоги), либо захвачен <em>внешним экраном</em> (автоматическая реакция на раздражители).
+          </div>
+          <div class="guide-rule">
+            <strong>Практика:</strong> Откройте тренажер, мягко расфокусируйте взгляд на центральной точке, одновременно видя границы комнаты. Нажмите «Активировать косицу» и переведите ощущение в точку между лопаток (на расстоянии ладони за спиной). Затем нажмите «Я проснулся».
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <div class="guide-h">3. Вкладка «Кадр»: Подсветка реальности</div>
+          <div class="guide-p">
+            Текущий кадр киноленты изменить невозможно. Можно задать только грядущий. Запишите конечный факт (не процесс и не способ получения).
+          </div>
+          <div class="guide-rule">
+            <strong>Практика:</strong> Включите таймер подсветки на 15–30 секунд, <strong>закройте глаза</strong>, почувствуйте косицу за спиной и спокойно подержите ощущение того, что целевой кадр уже свершился. После сигнала чаши отпустите образ и занимайтесь делами («переставляйте ноги»).
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <div class="guide-h">4. Вкладка «Баланс»: Важность и Маятники</div>
+          <div class="guide-p">
+            Если цель вызывает напряжение или страх неудачи — создана <strong>избыточная важность</strong>. Равновесные силы обязательно обнулят результат.
+          </div>
+          <div class="guide-rule">
+            <strong>Практика:</strong> Оцените напряжение по шкале от 0 до 5 и выполните протокол сброса. Если случилась неприятность — нажмите «Координация намерения», чтобы перевести линию жизни в позитивное русло без борьбы.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('center', this)">
+      <span class="nav-icon">◉</span>
+      <span>Центр</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('frame', this)">
+      <span class="nav-icon">🎞</span>
+      <span>Кадр</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('balance', this)">
+      <span class="nav-icon">⚖</span>
+      <span>Баланс</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('guide', this)">
+      <span class="nav-icon">◈</span>
+      <span>Кодекс</span>
+    </button>
+  </nav>
+
+  <script>
+    // Изолированное хранилище
+    const STORAGE_KEY = 'tafti_reality_pwa_v1';
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    let state = {
+      date: todayStr,
+      awakeToday: 0,
+      awakeTotal: 0,
+      targetFrame: '',
+      steps: [],
+      importance: 0,
+      pendulumsFailed: 0
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (state.date !== todayStr) {
+            state.date = todayStr;
+            state.awakeToday = 0;
+          }
+        }
+      } catch (e) {
+        console.warn('Storage read error', e);
+      }
+      renderAll();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Storage write error', e);
+      }
+    }
+
+    // Web Audio API: Синтезатор поющей чаши (двойной обертон без внешних файлов)
+    let audioCtx = null;
+    function playBowl(freq1 = 432, freq2 = 216, duration = 2.8) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+
+        [freq1, freq2].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          const peak = idx === 0 ? 0.14 : 0.10;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        });
+      } catch (e) {}
+    }
+
+    function vibrate(pattern) {
+      if ('vibrate' in navigator) {
+        navigator.vibrate(pattern);
+      }
+    }
+
+    // Навигация
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Вкладка 1: Центр
+    function triggerAwakening() {
+      state.awakeToday += 1;
+      state.awakeTotal += 1;
+      saveState();
+      renderStats();
+
+      const arena = document.getElementById('focusArena');
+      arena.classList.remove('pulse');
+      void arena.offsetWidth;
+      arena.classList.add('pulse');
+
+      playBowl(528, 264, 2.2);
+      vibrate([30, 60, 30]);
+    }
+
+    function triggerKositsa() {
+      // Низкий заземляющий обертон для ощущения точки за спиной
+      playBowl(396, 198, 3.2);
+      vibrate([80, 100, 80]);
+    }
+
+    function renderStats() {
+      document.getElementById('statAwakeToday').textContent = state.awakeToday;
+      document.getElementById('statAwakeTotal').textContent = state.awakeTotal;
+    }
+
+    // Вкладка 2: Кадр
+    let saveTimeout;
+    function saveFrame() {
+      state.targetFrame = document.getElementById('targetFrameInput').value;
+      saveState();
+      const badge = document.getElementById('frameSavedBadge');
+      badge.style.opacity = '1';
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => { badge.style.opacity = '0'; }, 1500);
+    }
+
+    let selectedSeconds = 15;
+    let timerInterval = null;
+
+    function selectDuration(sec, el) {
+      if (timerInterval) return;
+      selectedSeconds = sec;
+      document.querySelectorAll('.timer-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('timerDisplay').textContent = `00:${sec < 10 ? '0' + sec : sec}`;
+    }
+
+    function startBacklight() {
+      const btn = document.getElementById('backlightBtn');
+      const display = document.getElementById('timerDisplay');
+
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        display.style.display = 'none';
+        btn.innerHTML = '<span>☀ Подсветить кадр из косицы</span>';
+        return;
+      }
+
+      let left = selectedSeconds;
+      display.style.display = 'block';
+      display.textContent = `00:${left < 10 ? '0' + left : left}`;
+      btn.innerHTML = '<span>■ Остановить подсветку</span>';
+
+      // Старт: сигнал закрыть глаза и почувствовать косицу
+      playBowl(432, 216, 2.5);
+      vibrate([50, 80, 50]);
+
+      timerInterval = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          display.style.display = 'none';
+          btn.innerHTML = '<span>☀ Подсветить кадр из косицы</span>';
+          // Финиш: кадр подсвечен, отпускаем образ
+          playBowl(639, 319.5, 3.0);
+          vibrate([40, 60, 40, 60, 80]);
+        } else {
+          display.textContent = `00:${left < 10 ? '0' + left : left}`;
+        }
+      }, 1000);
+    }
+
+    function addStep() {
+      const input = document.getElementById('newStepInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.steps.push({ id: Date.now(), text, done: false });
+      input.value = '';
+      saveState();
+      renderSteps();
+    }
+
+    function toggleStep(id) {
+      state.steps = state.steps.map(s => s.id === id ? { ...s, done: !s.done } : s);
+      saveState();
+      renderSteps();
+      vibrate(25);
+    }
+
+    function deleteStep(id) {
+      state.steps = state.steps.filter(s => s.id !== id);
+      saveState();
+      renderSteps();
+    }
+
+    function renderSteps() {
+      const list = document.getElementById('stepsList');
+      list.innerHTML = state.steps.map(s => `
+        <div class="step-item ${s.done ? 'done' : ''}">
+          <span onclick="toggleStep(${s.id})" style="cursor:pointer; flex:1;">${escapeHtml(s.text)}</span>
+          <div class="step-actions">
+            <button class="icon-btn" onclick="toggleStep(${s.id})">${s.done ? '✓' : '○'}</button>
+            <button class="icon-btn" onclick="deleteStep(${s.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Вкладка 3: Баланс
+    const protocols = [
+      'Уровень 0: Полный штиль. Избыточного потенциала нет. Просто спокойно переставляйте ноги в сторону цели.',
+      'Уровень 1: Легкий интерес. Убедитесь, что вы не торопите события и не заглядываете в зеркало каждую минуту.',
+      'Уровень 2: Появляется ожидание. Напомните себе: «Я не требую от мира, я спокойно беру свое».',
+      'Уровень 3: Включается внутреннее намерение (попытка продавить). Ослабьте хватку, сместите фокус с результата на текущий шаг.',
+      'Уровень 4: Высокий потенциал! Равновесные силы уже готовят откат. Примите сценарий поражения заранее — разрешите себе не получить желаемое.',
+      'Уровень 5: Шторм важности. Остановите любую активность по цели. Выйдите в Центр осознания, сбросьте сверхценность до нуля.'
+    ];
+
+    function setImportance(lvl) {
+      state.importance = lvl;
+      saveState();
+      document.querySelectorAll('.imp-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === lvl);
+      });
+      document.getElementById('impProtocol').textContent = protocols[lvl];
+      vibrate(20);
+    }
+
+    function triggerAmalgam() {
+      const box = document.getElementById('amalgamResult');
+      box.style.display = 'block';
+      playBowl(528, 264, 2.0);
+      vibrate([30, 50, 30]);
+    }
+
+    function failPendulum() {
+      state.pendulumsFailed += 1;
+      saveState();
+      document.getElementById('pendulumCount').textContent = `Провалов: ${state.pendulumsFailed}`;
+      playBowl(396, 198, 1.8);
+      vibrate(40);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderAll() {
+      renderStats();
+      document.getElementById('targetFrameInput').value = state.targetFrame || '';
+      renderSteps();
+      setImportance(state.importance || 0);
+      document.getElementById('pendulumCount').textContent = `Провалов: ${state.pendulumsFailed || 0}`;
+    }
+
+    loadState();
+
+    // Регистрация Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
